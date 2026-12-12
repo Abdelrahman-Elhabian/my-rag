@@ -3,6 +3,7 @@ from ..VectorDBInterface import VectorDBInterface
 from ..VectorDBEnums import DistanceMethodEnums
 import logging
 from typing import List
+from uuid import uuid4
 
 class QdrantDBProvider(VectorDBInterface):
 
@@ -70,7 +71,7 @@ class QdrantDBProvider(VectorDBInterface):
                 collection_name=collection_name,
                 records=[
                     models.Record(
-                        id=record_id,
+                        id=record_id or str(uuid4()),
                         vector=vector,
                         payload={
                             "text": text, "metadata": metadata
@@ -92,7 +93,7 @@ class QdrantDBProvider(VectorDBInterface):
             metadata = [None] * len(texts)
 
         if record_ids is None:
-            record_ids = [None] * len(texts)
+            record_ids = list(range(0, len(texts)))
 
         for i in range(0, len(texts), batch_size):
             batch_end = i + batch_size
@@ -104,7 +105,7 @@ class QdrantDBProvider(VectorDBInterface):
 
             batch_records = [
                 models.Record(
-                    id=batch_record_ids[x],
+                    id = batch_record_ids[x],
                     vector=batch_vectors[x],
                     payload={
                         "text": batch_texts[x], "metadata": batch_metadata[x]

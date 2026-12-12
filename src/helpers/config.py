@@ -1,5 +1,7 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Optional
+
+from pydantic import AliasChoices, Field
+from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
 
@@ -15,20 +17,38 @@ class Settings(BaseSettings):
     GENERATION_BACKEND: str
     EMBEDDING_BACKEND: str
 
-    OPENAI_API_KEY: Optional[str] = None
-    OPENAI_API_URL: Optional[str] = None
-    COHERE_API_KEY: Optional[str] = None
+    OPENAI_API_KEY: str = ""
+    OPENAI_API_URL: str = ""
+    COHERE_API_KEY: str = ""
 
-    GENERATION_MODEL_ID: str = None
-    EMBEDDING_MODEL_ID: str = None
-    EMBEDDING_MODEL_SIZE: int = None
-    INPUT_DAFAULT_MAX_CHARACTERS: int = None
-    GENERATION_DAFAULT_MAX_TOKENS: int = None
-    GENERATION_DAFAULT_TEMPERATURE: float = None
+    GENERATION_MODEL_ID: Optional[str] = None
+    EMBEDDING_MODEL_ID: Optional[str] = None
+    EMBEDDING_MODEL_SIZE: Optional[int] = None
+    INPUT_DEFAULT_MAX_CHARACTERS: int = Field(
+        default=1024,
+        validation_alias=AliasChoices(
+            "INPUT_DEFAULT_MAX_CHARACTERS",
+            "INPUT_DAFAULT_MAX_CHARACTERS",
+        ),
+    )
+    GENERATION_DEFAULT_MAX_TOKENS: int = Field(
+        default=200,
+        validation_alias=AliasChoices(
+            "GENERATION_DEFAULT_MAX_TOKENS",
+            "GENERATION_DAFAULT_MAX_TOKENS",
+        ),
+    )
+    GENERATION_DEFAULT_TEMPERATURE: float = Field(
+        default=0.1,
+        validation_alias=AliasChoices(
+            "GENERATION_DEFAULT_TEMPERATURE",
+            "GENERATION_DAFAULT_TEMPERATURE",
+        ),
+    )
 
-    VECTOR_DB_BACKEND : str
-    VECTOR_DB_PATH : str
-    VECTOR_DB_DISTANCE_METHOD: str = None
+    VECTOR_DB_BACKEND: str = "QDRANT"
+    VECTOR_DB_PATH: str = "qdrant_db"
+    VECTOR_DB_DISTANCE_METHOD: str = "cosine"
 
     class Config:
         env_file = ".env"

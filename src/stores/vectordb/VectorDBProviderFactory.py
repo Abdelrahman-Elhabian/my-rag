@@ -1,9 +1,10 @@
 from .providers import QdrantDBProvider
 from .VectorDBEnums import VectorDBEnums
 from controllers.BaseController import BaseController
+from helpers.config import Settings
 
 class VectorDBProviderFactory:
-    def __init__(self, config):
+    def __init__(self, config: Settings):
         self.config = config
         self.base_controller = BaseController()
 
