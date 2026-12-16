@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field, validator
+import re
 from typing import Optional
 from bson.objectid import ObjectId
 
@@ -8,8 +9,8 @@ class Project(BaseModel):
 
     @validator('project_id')
     def validate_project_id(cls, value):
-        if not value.isalnum():
-            raise ValueError('project_id must be alphanumeric')
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", value):
+            raise ValueError("project_id may contain only letters, numbers, underscores, and hyphens")
         
         return value
 

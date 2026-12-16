@@ -52,13 +52,13 @@ export PS1="\[\033[01;32m\]\u@\h:\w\n\[\033[00m\]\$ "
 ### Install the required packages
 
 ```bash
-$ pip install -r requirements.txt
+$ pip install -r src/requirements.txt
 ```
 
 ### Setup the environment variables
 
 ```bash
-$ cp .env.example .env
+$ cp src/.env.example src/.env
 ```
 
 Set your environment variables in the `.env` file. Like `OPENAI_API_KEY` value.
@@ -82,7 +82,7 @@ $ sudo docker compose up -d
 ## Run the FastAPI server
 
 ```bash
-$ uvicorn main:app --reload --host 0.0.0.0 --port 5000
+$ uvicorn main:app --app-dir src --reload --reload-dir src --host 0.0.0.0 --port 5000
 ```
 
 ## POSTMAN Collection

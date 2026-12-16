@@ -58,5 +58,16 @@ class AssetModel(BaseDataModel):
         
         return None
 
+    async def get_asset_record_by_id(self, asset_project_id: str, asset_id: ObjectId):
+        record = await self.collection.find_one({
+            "_id": asset_id,
+            "asset_project_id": ObjectId(asset_project_id) if isinstance(asset_project_id, str) else asset_project_id,
+        })
+
+        if record:
+            return Asset(**record)
+
+        return None
+
 
     

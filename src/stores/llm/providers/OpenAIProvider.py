@@ -27,7 +27,12 @@ class OpenAIProvider(LLMInterface):
         self.embedding_model_id = None
         self.embedding_size = None
 
-        self.client = OpenAI(api_key=self.api_key, api_url=self.api_url)
+        client_options = {"api_key": self.api_key}
+        if self.api_url:
+            client_options["base_url"] = self.api_url
+        self.client = OpenAI(**client_options)
+
+        self.enums = OpenAIEnums
 
         self.logger = logging.getLogger(__name__)
 
@@ -44,7 +49,7 @@ class OpenAIProvider(LLMInterface):
     def generate_text(
         self,
         prompt: str,
-        chat_history: list = [],
+        chat_history: list = None,
         max_output_tokens: int = None,
         temperature: float = None,
     ):
@@ -59,20 +64,23 @@ class OpenAIProvider(LLMInterface):
 
         max_output_tokens = (
             max_output_tokens
-            if max_output_tokens
+            if max_output_tokens is not None
             else self.default_generation_max_output_tokens
         )
         temperature = (
-            temperature if temperature else self.default_generation_temperature
+            temperature
+            if temperature is not None
+            else self.default_generation_temperature
         )
 
-        chat_history.append(
+        messages = list(chat_history or [])
+        messages.append(
             self.construct_prompt(prompt=prompt, role=OpenAIEnums.USER.value)
         )
 
         response = self.client.chat.completions.create(
             model=self.generation_model_id,
-            messages=chat_history,
+            messages=messages,
             max_tokens=max_output_tokens,
             temperature=temperature,
         )

@@ -3,6 +3,7 @@ from .db_schemes import DataChunk
 from .enums.DataBaseEnum import DataBaseEnum
 from bson.objectid import ObjectId
 from pymongo import InsertOne
+from bson.errors import InvalidId
 
 
 class ChunkModel(BaseDataModel):
@@ -35,7 +36,12 @@ class ChunkModel(BaseDataModel):
         return chunk
 
     async def get_chunk(self, chunk_id: str):
-        result = await self.collection.find_one({"_id": ObjectId(chunk_id)})
+        try:
+            object_id = ObjectId(chunk_id)
+        except (InvalidId, TypeError):
+            return None
+
+        result = await self.collection.find_one({"_id": object_id})
 
         if result is None:
             return None
@@ -43,6 +49,10 @@ class ChunkModel(BaseDataModel):
         return DataChunk(**result)
 
     async def insert_many_chunks(self, chunks: list, batch_size: int = 100):
+        if batch_size <= 0:
+            raise ValueError("batch_size must be greater than zero")
+        if not chunks:
+            return 0
 
         for i in range(0, len(chunks), batch_size):
             batch = chunks[i : i + batch_size]

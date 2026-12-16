@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class ResponseSignal(Enum):
 
     FILE_VALIDATED_SUCCESS = "file_validate_successfully"
@@ -14,3 +15,8 @@ class ResponseSignal(Enum):
     PROJECT_NOT_FOUND_ERROR = "project_not_found"
     INSERT_INTO_VECTORDB_ERROR = "insert_into_vectordb_error"
     INSERT_INTO_VECTORDB_SUCCESS = "insert_into_vectordb_success"
+    VECTOR_COLLECTION_RETRIEVED = "vectordb_collection_retrieved"
+    VECTOR_SEARCH_ERROR = "vectordb_search_error"
+    VECTOR_SEARCH_SUCCESS = "vectordb_search_success"
+    RAG_ANSWER_ERROR = "RAG_ANSWER_error"
+    RAG_ANSWER_SUCCESS = "RAG_ANSWER_success"

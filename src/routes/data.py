@@ -12,6 +12,8 @@ from models.ChunkModel import ChunkModel
 from models.AssetModel import AssetModel
 from models.db_schemes import DataChunk, Asset
 from models.enums.AssetTypeEnum import AssetTypeEnum
+from bson.objectid import ObjectId
+from bson.errors import InvalidId
 
 logger = logging.getLogger('uvicorn.error')
 
@@ -53,9 +55,22 @@ async def upload_data(request: Request, project_id: str, file: UploadFile,
     )
 
     try:
+        uploaded_size = 0
+        size_exceeded = False
         async with aiofiles.open(file_path, "wb") as f:
             while chunk := await file.read(app_settings.FILE_DEFAULT_CHUNK_SIZE):
+                uploaded_size += len(chunk)
+                if uploaded_size > app_settings.FILE_MAX_SIZE * 1048576:
+                    size_exceeded = True
+                    break
                 await f.write(chunk)
+        if size_exceeded:
+            if os.path.exists(file_path):
+                os.remove(file_path)
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={"signal": ResponseSignal.FILE_SIZE_EXCEEDED.value},
+            )
     except Exception as e:
 
         logger.error(f"Error while uploading file: {e}")
@@ -84,7 +99,7 @@ async def upload_data(request: Request, project_id: str, file: UploadFile,
     return JSONResponse(
             content={
                 "signal": ResponseSignal.FILE_UPLOAD_SUCCESS.value,
-                "file_id": str(asset_record.id),
+                "file_id": asset_record.asset_name,
             }
         )
 
@@ -113,6 +128,15 @@ async def process_endpoint(request: Request, project_id: str, process_request: P
             asset_project_id=project.id,
             asset_name=process_request.file_id
         )
+
+        if asset_record is None:
+            try:
+                asset_record = await asset_model.get_asset_record_by_id(
+                    asset_project_id=project.id,
+                    asset_id=ObjectId(process_request.file_id),
+                )
+            except (InvalidId, TypeError):
+                asset_record = None
 
         if asset_record is None:
             return JSONResponse(
@@ -169,12 +193,19 @@ async def process_endpoint(request: Request, project_id: str, process_request: P
             logger.error(f"Error while processing file: {file_id}")
             continue
 
-        file_chunks = process_controller.process_file_content(
-            file_content=file_content,
-            file_id=file_id,
-            chunk_size=chunk_size,
-            overlap_size=overlap_size
-        )
+        try:
+            file_chunks = process_controller.process_file_content(
+                file_content=file_content,
+                file_id=file_id,
+                chunk_size=chunk_size,
+                overlap_size=overlap_size
+            )
+        except ValueError as e:
+            logger.error(f"Invalid chunk settings: {e}")
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={"signal": ResponseSignal.PROCESSING_FAILED.value}
+            )
 
         if file_chunks is None or len(file_chunks) == 0:
             return JSONResponse(

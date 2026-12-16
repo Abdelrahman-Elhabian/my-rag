@@ -1,7 +1,9 @@
+from pathlib import Path
 from typing import Optional
 
 from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings
+
 
 class Settings(BaseSettings):
 
@@ -50,8 +52,12 @@ class Settings(BaseSettings):
     VECTOR_DB_PATH: str = "qdrant_db"
     VECTOR_DB_DISTANCE_METHOD: str = "cosine"
 
+    PRIMARY_LANG: str = "en"
+    DEFAULT_LANG: str = "en"
+
     class Config:
-        env_file = ".env"
+        env_file = Path(__file__).resolve().parents[1] / ".env"
+
 
 def get_settings():
     return Settings()
