@@ -126,7 +126,7 @@ class NLPController(BaseController):
             ]
         )
 
-        footer_prompt = self.template_parser.get("rag", "footer_template")
+        footer_prompt = self.template_parser.get("rag", "footer_template", {"query": query})
 
         chat_history = [
             self.generation_client.construct_prompt(
